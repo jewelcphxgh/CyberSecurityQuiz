@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CyberSecure Exam</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; background: #0a0e1a; }
+  #root { min-height: 100vh; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef } = React;
+
+const ALL_QUESTIONS = [
+  { q: "What does 'phishing' refer to in cybersecurity?", correct: "Fraudulent attempts to obtain sensitive information by disguising as a trustworthy entity", wrong: ["A type of firewall configuration", "A method to speed up network connections"] },
+  { q: "What is a firewall primarily used for?", correct: "Monitoring and controlling incoming and outgoing network traffic", wrong: ["Encrypting files on a hard drive", "Speeding up internet browsing"] },
+  { q: "What does 'malware' stand for?", correct: "Malicious software designed to harm or exploit systems", wrong: ["Mail forwarding software", "Multi-layer routing ware"] },
+  { q: "What is two-factor authentication (2FA)?", correct: "A security process requiring two forms of verification to access an account", wrong: ["Logging in from two different devices simultaneously", "Using two different passwords for one account"] },
+  { q: "What is ransomware?", correct: "Malware that encrypts files and demands payment for decryption", wrong: ["Software that tracks user browsing habits", "A program that repairs corrupted system files"] },
+  { q: "What does VPN stand for?", correct: "Virtual Private Network", wrong: ["Verified Public Node", "Variable Packet Network"] },
+  { q: "What is a 'zero-day' vulnerability?", correct: "A software flaw unknown to the vendor and without an available patch", wrong: ["A vulnerability discovered on the first day of system deployment", "A bug that only affects systems older than one year"] },
+  { q: "What is social engineering in cybersecurity?", correct: "Manipulating people into revealing confidential information or taking unsafe actions", wrong: ["Building social media platforms with strong security", "Designing user-friendly security interfaces"] },
+  { q: "What does SSL/TLS protect?", correct: "Data transmitted between a browser and a web server", wrong: ["Files stored on local hard drives", "Emails sent within a corporate intranet"] },
+  { q: "What is a brute-force attack?", correct: "Systematically trying all possible passwords until the correct one is found", wrong: ["Physically breaking into a server room", "Overloading a server with excessive requests"] },
+  { q: "What is the purpose of encryption?", correct: "Converting data into a coded form to prevent unauthorized access", wrong: ["Compressing files to save storage space", "Scanning files for viruses and malware"] },
+  { q: "What is a DDoS attack?", correct: "Flooding a target with traffic from multiple sources to make it unavailable", wrong: ["Deleting data from a distributed database system", "Deploying decoy servers to confuse attackers"] },
+  { q: "What does 'patch management' involve?", correct: "Regularly updating software to fix security vulnerabilities", wrong: ["Managing network cable layouts in a data center", "Monitoring patch panels for network connectivity"] },
+  { q: "What is a 'man-in-the-middle' (MITM) attack?", correct: "An attacker secretly intercepts and relays communication between two parties", wrong: ["An administrator monitoring employee communications", "A router directing traffic between two networks"] },
+  { q: "What is the principle of least privilege?", correct: "Granting users only the minimum access rights needed to perform their job", wrong: ["Giving all employees equal access to system resources", "Restricting administrative accounts to senior staff only"] },
+  { q: "What is a SQL injection attack?", correct: "Inserting malicious SQL code into a query to manipulate a database", wrong: ["Injecting SQL servers into a network infrastructure", "A method to speed up database query performance"] },
+  { q: "What is an intrusion detection system (IDS)?", correct: "A system that monitors network traffic for suspicious activity and alerts administrators", wrong: ["A system that blocks all unauthorized access attempts automatically", "Software that detects and removes viruses from endpoints"] },
+  { q: "What does HTTPS indicate about a website?", correct: "The connection between your browser and the site is encrypted", wrong: ["The website is registered as safe by government authorities", "The site loads faster due to optimized server protocols"] },
+  { q: "What is 'spyware'?", correct: "Software that secretly collects user data and sends it to third parties", wrong: ["Software used by IT staff to monitor company devices", "A program that detects and blocks intrusion attempts"] },
+  { q: "What is a password manager?", correct: "A tool that securely stores and generates strong, unique passwords", wrong: ["A feature that reminds you to change your password regularly", "An admin tool for resetting forgotten employee passwords"] },
+  { q: "What is cross-site scripting (XSS)?", correct: "Injecting malicious scripts into web pages viewed by other users", wrong: ["Copying website scripts across multiple servers for redundancy", "A method of sharing scripts between trusted web applications"] },
+  { q: "What is multi-factor authentication?", correct: "Requiring multiple verification methods such as password plus a code", wrong: ["Having multiple administrators approve a login request", "Using different passwords for different applications"] },
+  { q: "What does a penetration test involve?", correct: "Simulating cyberattacks to identify and fix security weaknesses", wrong: ["Testing how fast a firewall processes traffic", "Verifying that employee passwords meet complexity requirements"] },
+  { q: "What is a botnet?", correct: "A network of compromised computers controlled remotely by an attacker", wrong: ["A collection of servers used to host bot services", "An automated network monitoring tool used by IT teams"] },
+  { q: "What is 'shoulder surfing'?", correct: "Observing someone's screen or keyboard to steal their credentials", wrong: ["Accessing a network by physically following an authorized employee", "Scanning nearby Wi-Fi networks for vulnerabilities"] },
+  { q: "What is the purpose of a CAPTCHA?", correct: "Distinguishing human users from automated bots on websites", wrong: ["Encrypting web form submissions before they are sent", "Verifying that a user is connecting from a trusted IP address"] },
+  { q: "What is endpoint security?", correct: "Protecting devices like laptops and phones that connect to a network", wrong: ["Securing the final destination servers in a data pipeline", "Encrypting data at the point where it leaves the network"] },
+  { q: "What is 'credential stuffing'?", correct: "Using stolen username/password pairs from one breach to access other accounts", wrong: ["Filling out fake credential forms to collect user data", "Overloading a login form with repeated automated attempts"] },
+  { q: "What does a digital certificate verify?", correct: "The authenticity and identity of a website or organization online", wrong: ["The integrity of files downloaded from the internet", "The speed and uptime performance of a web server"] },
+  { q: "What is a honeypot in cybersecurity?", correct: "A decoy system designed to attract and detect attackers", wrong: ["A repository for storing sensitive data securely offline", "A backup server that activates when the primary fails"] },
+  { q: "What is 'data exfiltration'?", correct: "Unauthorized transfer of data from an organization to an external location", wrong: ["Removing old or redundant data from a database", "Encrypting sensitive data before it leaves the network"] },
+  { q: "What is the purpose of a security information and event management (SIEM) system?", correct: "Collecting and analyzing security data to detect and respond to threats", wrong: ["Automatically patching vulnerabilities across the network", "Managing user permissions and access control lists"] },
+  { q: "What is 'vishing'?", correct: "Voice phishing — using phone calls to trick people into giving sensitive information", wrong: ["A visual phishing attack using fake website graphics", "Intercepting voicemail messages to gather credentials"] },
+  { q: "What does 'defense in depth' mean?", correct: "Using multiple layers of security controls to protect systems", wrong: ["Prioritizing internal network security over perimeter defenses", "Keeping all security measures hidden from potential attackers"] },
+  { q: "What is a rootkit?", correct: "Malware that hides itself and provides persistent privileged access to a system", wrong: ["A tool used by administrators to manage root-level permissions", "Software that locks the root directory to prevent unauthorized changes"] },
+  { q: "What is 'typosquatting'?", correct: "Registering domain names with common typos to deceive users", wrong: ["Embedding hidden characters in URLs to bypass security filters", "Using keyboard shortcuts to speed up phishing email creation"] },
+  { q: "What does 'air gap' mean in cybersecurity?", correct: "Physically isolating a computer or network from unsecured networks like the internet", wrong: ["A gap in firewall rules that allows certain traffic through", "The delay between detecting a threat and responding to it"] },
+  { q: "What is a 'watering hole' attack?", correct: "Infecting websites frequented by a target group to compromise their devices", wrong: ["Flooding a network with traffic to exhaust its resources", "Targeting backup servers when primary systems are secured"] },
+  { q: "What is the role of a certificate authority (CA)?", correct: "Issuing digital certificates that verify the identity of websites and organizations", wrong: ["Auditing companies for compliance with security regulations", "Managing encryption keys stored on corporate servers"] },
+  { q: "What is 'smishing'?", correct: "Phishing attacks conducted through SMS text messages", wrong: ["Malware that spreads through smart home devices", "Spoofing email addresses to mimic trusted contacts"] },
+  { q: "What does 'obfuscation' mean in cybersecurity?", correct: "Making code or data difficult to understand to hinder analysis", wrong: ["Removing metadata from files before sharing them online", "Encrypting communications between two secure systems"] },
+  { q: "What is a 'supply chain attack'?", correct: "Targeting less-secure elements in a supply chain to compromise the end target", wrong: ["Attacking logistics companies to delay hardware shipments", "Flooding procurement systems with fraudulent purchase orders"] },
+  { q: "What is 'privilege escalation'?", correct: "Gaining higher-level permissions than originally authorized on a system", wrong: ["Promoting a user account to administrator status for convenience", "Temporarily granting elevated access for a scheduled maintenance task"] },
+  { q: "What is a 'logic bomb'?", correct: "Malicious code that executes when specific conditions are met", wrong: ["A cyberattack that overwhelms logic circuits in hardware", "A debugging tool that halts code execution at a certain point"] },
+  { q: "What is network segmentation?", correct: "Dividing a network into smaller zones to contain breaches and limit access", wrong: ["Backing up network configurations across multiple servers", "Compressing network traffic to improve bandwidth efficiency"] },
+  { q: "What is 'threat intelligence'?", correct: "Gathering and analyzing information about current and emerging cyber threats", wrong: ["Software that automatically neutralizes detected malware", "A framework for scoring the severity of known vulnerabilities"] },
+  { q: "What does 'sandboxing' do in cybersecurity?", correct: "Running suspicious code in an isolated environment to observe its behavior safely", wrong: ["Blocking all incoming connections until they are manually approved", "Storing backup copies of files in a protected offline location"] },
+  { q: "What is a 'dark web'?", correct: "A part of the internet not indexed by search engines, often used for illegal activity", wrong: ["Websites that use dark-mode interfaces by default", "A private corporate network inaccessible to the public"] },
+  { q: "What is GDPR?", correct: "A European regulation governing data privacy and protection of personal information", wrong: ["A global security standard for certifying cybersecurity professionals", "A protocol for encrypting data transfers between EU member states"] },
+  { q: "What is 'session hijacking'?", correct: "Stealing a valid session token to impersonate an authenticated user", wrong: ["Forcing a user session to time out prematurely", "Intercepting session logs to monitor user activity covertly"] },
+  { q: "What is the purpose of a web application firewall (WAF)?", correct: "Filtering and monitoring HTTP traffic to protect web apps from attacks like XSS and SQLi", wrong: ["Speeding up web application response times through traffic optimization", "Backing up web application databases on a regular schedule"] },
+];
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function buildQuestions() {
+  return shuffle(ALL_QUESTIONS).slice(0, 50).map((item, i) => {
+    const choices = shuffle([item.correct, ...item.wrong]);
+    return { id: i, text: item.q, choices, correct: item.correct };
+  });
+}
+
+function CyberQuiz() {
+  const [phase, setPhase] = useState("intro"); // intro | quiz | results | review
+  const [questions, setQuestions] = useState([]);
+  const [answers, setAnswers] = useState({});
+  const [timeLeft, setTimeLeft] = useState(30 * 60);
+  const [submitted, setSubmitted] = useState(false);
+  const timerRef = useRef(null);
+  const topRef = useRef(null);
+
+  function startQuiz() {
+    setQuestions(buildQuestions());
+    setAnswers({});
+    setTimeLeft(30 * 60);
+    setSubmitted(false);
+    setPhase("quiz");
+  }
+
+  useEffect(() => {
+    if (phase === "quiz" && !submitted) {
+      timerRef.current = setInterval(() => {
+        setTimeLeft(t => {
+          if (t <= 1) { clearInterval(timerRef.current); handleSubmit(true); return 0; }
+          return t - 1;
+        });
+      }, 1000);
+    }
+    return () => clearInterval(timerRef.current);
+  }, [phase, submitted]);
+
+  function handleSubmit(auto) {
+    if (submitted) return;
+    clearInterval(timerRef.current);
+    setSubmitted(true);
+    setPhase("results");
+    setTimeout(() => topRef.current && topRef.current.scrollIntoView({ behavior: "smooth" }), 100);
+  }
+
+  function selectAnswer(qId, choice) {
+    if (submitted) return;
+    setAnswers(prev => ({ ...prev, [qId]: choice }));
+  }
+
+  const score = questions.filter(q => answers[q.id] === q.correct).length;
+  const pct = questions.length ? Math.round((score / questions.length) * 100) : 0;
+  const answered = Object.keys(answers).length;
+
+  const mm = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+  const ss = String(timeLeft % 60).padStart(2, "0");
+  const timerUrgent = timeLeft < 300;
+
+  const grade = pct >= 90 ? { label: "Excellent", color: "#00e5a0" } :
+                pct >= 75 ? { label: "Good", color: "#4db8ff" } :
+                pct >= 60 ? { label: "Pass", color: "#ffd166" } :
+                            { label: "Needs Work", color: "#ff6b6b" };
+
+  return (
+    <div style={{
+      minHeight: "100vh",
+      background: "#0a0e1a",
+      color: "#c8d6e5",
+      fontFamily: "'Courier New', Courier, monospace",
+      position: "relative",
+      overflow: "hidden",
+    }}>
+      <div style={{
+        position: "fixed", inset: 0, zIndex: 0,
+        backgroundImage: "linear-gradient(rgba(0,230,160,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,230,160,0.04) 1px, transparent 1px)",
+        backgroundSize: "40px 40px",
+        pointerEvents: "none",
+      }} />
+
+      <div ref={topRef} style={{ position: "relative", zIndex: 1, maxWidth: 820, margin: "0 auto", padding: "0 20px 60px" }}>
+
+        <div style={{ textAlign: "center", padding: "40px 0 30px" }}>
+          <div style={{ fontSize: 11, letterSpacing: 6, color: "#00e5a0", marginBottom: 10, opacity: 0.7 }}>
+            ▸ SECURITY ASSESSMENT SYSTEM
+          </div>
+          <h1 style={{
+            fontSize: "clamp(28px, 5vw, 44px)",
+            fontWeight: 900,
+            margin: 0,
+            color: "#fff",
+            letterSpacing: 2,
+            textShadow: "0 0 40px rgba(0,229,160,0.3)",
+          }}>
+            CYBER<span style={{ color: "#00e5a0" }}>SECURE</span> EXAM
+          </h1>
+          <div style={{ fontSize: 12, color: "#4a6278", marginTop: 8, letterSpacing: 3 }}>
+            PROFESSIONAL CERTIFICATION PRACTICE
+          </div>
+        </div>
+
+        {phase === "intro" && (
+          <div style={{
+            background: "rgba(255,255,255,0.03)",
+            border: "1px solid rgba(0,229,160,0.2)",
+            borderRadius: 4,
+            padding: "40px 36px",
+            marginTop: 20,
+          }}>
+            <div style={{ fontSize: 13, color: "#00e5a0", letterSpacing: 3, marginBottom: 24 }}>▸ EXAM BRIEFING</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 32 }}>
+              {[
+                ["Questions", "50"],
+                ["Time Limit", "30 min"],
+                ["Choices", "3 per question"],
+                ["Topic", "Cybersecurity"],
+              ].map(([k, v]) => (
+                <div key={k} style={{
+                  background: "rgba(0,229,160,0.05)",
+                  border: "1px solid rgba(0,229,160,0.15)",
+                  borderRadius: 4,
+                  padding: "16px 20px",
+                  display: "flex", justifyContent: "space-between", alignItems: "center",
+                }}>
+                  <span style={{ fontSize: 11, color: "#4a6278", letterSpacing: 2 }}>{k.toUpperCase()}</span>
+                  <span style={{ fontSize: 18, fontWeight: 700, color: "#fff" }}>{v}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{ fontSize: 13, color: "#4a6278", lineHeight: 1.8, marginBottom: 32 }}>
+              This exam tests your knowledge across core cybersecurity domains: network security, cryptography, threat analysis, incident response, and security operations. Select the single best answer for each question.
+            </div>
+            <button onClick={startQuiz} style={{
+              width: "100%",
+              padding: "16px",
+              background: "transparent",
+              border: "2px solid #00e5a0",
+              borderRadius: 4,
+              color: "#00e5a0",
+              fontSize: 14,
+              fontFamily: "inherit",
+              fontWeight: 700,
+              letterSpacing: 4,
+              cursor: "pointer",
+              transition: "all 0.2s",
+            }}
+              onMouseEnter={e => { e.target.style.background = "rgba(0,229,160,0.12)"; e.target.style.boxShadow = "0 0 20px rgba(0,229,160,0.2)"; }}
+              onMouseLeave={e => { e.target.style.background = "transparent"; e.target.style.boxShadow = "none"; }}
+            >
+              ▶ INITIATE EXAM
+            </button>
+          </div>
+        )}
+
+        {phase === "quiz" && (
+          <>
+            <div style={{
+              position: "sticky", top: 0, zIndex: 10,
+              background: "rgba(10,14,26,0.95)",
+              backdropFilter: "blur(10px)",
+              borderBottom: "1px solid rgba(0,229,160,0.15)",
+              padding: "12px 0",
+              marginBottom: 24,
+            }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
+                <div style={{ fontSize: 12, color: "#4a6278", letterSpacing: 2 }}>
+                  {answered}/{questions.length} ANSWERED
+                </div>
+                <div style={{
+                  fontSize: 22, fontWeight: 900, letterSpacing: 4,
+                  color: timerUrgent ? "#ff6b6b" : "#00e5a0",
+                  textShadow: timerUrgent ? "0 0 20px rgba(255,107,107,0.5)" : "0 0 20px rgba(0,229,160,0.4)",
+                }}>
+                  {mm}:{ss}
+                </div>
+                <button onClick={() => handleSubmit(false)} style={{
+                  padding: "8px 18px",
+                  background: answered < questions.length ? "transparent" : "rgba(0,229,160,0.15)",
+                  border: `1px solid ${answered < questions.length ? "#4a6278" : "#00e5a0"}`,
+                  borderRadius: 4,
+                  color: answered < questions.length ? "#4a6278" : "#00e5a0",
+                  fontSize: 11,
+                  fontFamily: "inherit",
+                  letterSpacing: 2,
+                  cursor: "pointer",
+                  transition: "all 0.2s",
+                }}
+                  onMouseEnter={e => { e.target.style.background = "rgba(0,229,160,0.1)"; }}
+                  onMouseLeave={e => { e.target.style.background = answered < questions.length ? "transparent" : "rgba(0,229,160,0.15)"; }}
+                >
+                  SUBMIT
+                </button>
+              </div>
+              <div style={{ height: 2, background: "rgba(255,255,255,0.06)", borderRadius: 1, marginTop: 10 }}>
+                <div style={{
+                  height: "100%",
+                  width: `${(answered / questions.length) * 100}%`,
+                  background: "#00e5a0",
+                  borderRadius: 1,
+                  transition: "width 0.3s",
+                  boxShadow: "0 0 8px rgba(0,229,160,0.5)",
+                }} />
+              </div>
+            </div>
+
+            {questions.map((q, idx) => (
+              <div key={q.id} style={{
+                marginBottom: 20,
+                background: "rgba(255,255,255,0.025)",
+                border: `1px solid ${answers[q.id] ? "rgba(0,229,160,0.25)" : "rgba(255,255,255,0.07)"}`,
+                borderRadius: 4,
+                padding: "22px 24px",
+                transition: "border-color 0.2s",
+              }}>
+                <div style={{ display: "flex", gap: 14, alignItems: "flex-start", marginBottom: 16 }}>
+                  <span style={{
+                    minWidth: 28, height: 28,
+                    background: answers[q.id] ? "rgba(0,229,160,0.15)" : "rgba(255,255,255,0.05)",
+                    border: `1px solid ${answers[q.id] ? "rgba(0,229,160,0.4)" : "rgba(255,255,255,0.1)"}`,
+                    borderRadius: 2,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    fontSize: 11, fontWeight: 700, color: answers[q.id] ? "#00e5a0" : "#4a6278",
+                    letterSpacing: 0,
+                    transition: "all 0.2s",
+                  }}>
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: "#c8d6e5", fontWeight: 500 }}>
+                    {q.text}
+                  </p>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingLeft: 42 }}>
+                  {q.choices.map((choice, ci) => {
+                    const selected = answers[q.id] === choice;
+                    return (
+                      <label key={ci} style={{
+                        display: "flex", alignItems: "flex-start", gap: 12,
+                        padding: "10px 14px",
+                        borderRadius: 3,
+                        border: `1px solid ${selected ? "rgba(0,229,160,0.5)" : "rgba(255,255,255,0.06)"}`,
+                        background: selected ? "rgba(0,229,160,0.08)" : "rgba(255,255,255,0.02)",
+                        cursor: "pointer",
+                        transition: "all 0.15s",
+                      }}
+                        onMouseEnter={e => { if (!selected) e.currentTarget.style.borderColor = "rgba(0,229,160,0.2)"; }}
+                        onMouseLeave={e => { if (!selected) e.currentTarget.style.borderColor = "rgba(255,255,255,0.06)"; }}
+                      >
+                        <input
+                          type="radio"
+                          name={`q-${q.id}`}
+                          value={choice}
+                          checked={selected}
+                          onChange={() => selectAnswer(q.id, choice)}
+                          style={{ marginTop: 2, accentColor: "#00e5a0", cursor: "pointer" }}
+                        />
+                        <span style={{
+                          fontSize: 13,
+                          lineHeight: 1.5,
+                          color: selected ? "#e8f5f0" : "#8ba0b5",
+                          transition: "color 0.15s",
+                        }}>
+                          {choice}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+
+            <button onClick={() => handleSubmit(false)} style={{
+              width: "100%",
+              padding: "16px",
+              background: "transparent",
+              border: "2px solid #00e5a0",
+              borderRadius: 4,
+              color: "#00e5a0",
+              fontSize: 14,
+              fontFamily: "inherit",
+              fontWeight: 700,
+              letterSpacing: 4,
+              cursor: "pointer",
+              marginTop: 16,
+            }}
+              onMouseEnter={e => { e.target.style.background = "rgba(0,229,160,0.1)"; e.target.style.boxShadow = "0 0 20px rgba(0,229,160,0.2)"; }}
+              onMouseLeave={e => { e.target.style.background = "transparent"; e.target.style.boxShadow = "none"; }}
+            >
+              ▶ SUBMIT EXAM
+            </button>
+          </>
+        )}
+
+        {phase === "results" && (
+          <>
+            <div style={{
+              background: "rgba(255,255,255,0.03)",
+              border: `1px solid ${grade.color}40`,
+              borderRadius: 4,
+              padding: "36px",
+              marginTop: 16,
+              textAlign: "center",
+            }}>
+              <div style={{ fontSize: 11, letterSpacing: 6, color: "#4a6278", marginBottom: 20 }}>EXAM COMPLETE</div>
+
+              <div style={{ position: "relative", width: 140, height: 140, margin: "0 auto 28px" }}>
+                <svg width="140" height="140" style={{ transform: "rotate(-90deg)" }}>
+                  <circle cx="70" cy="70" r="60" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="8" />
+                  <circle cx="70" cy="70" r="60" fill="none"
+                    stroke={grade.color}
+                    strokeWidth="8"
+                    strokeDasharray={`${2 * Math.PI * 60}`}
+                    strokeDashoffset={`${2 * Math.PI * 60 * (1 - pct / 100)}`}
+                    strokeLinecap="round"
+                    style={{ transition: "stroke-dashoffset 1s ease", filter: `drop-shadow(0 0 8px ${grade.color}80)` }}
+                  />
+                </svg>
+                <div style={{
+                  position: "absolute", inset: 0,
+                  display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+                }}>
+                  <span style={{ fontSize: 34, fontWeight: 900, color: "#fff", lineHeight: 1 }}>{pct}%</span>
+                  <span style={{ fontSize: 10, color: "#4a6278", letterSpacing: 2, marginTop: 4 }}>SCORE</span>
+                </div>
+              </div>
+
+              <div style={{ fontSize: 22, fontWeight: 900, color: grade.color, letterSpacing: 3, marginBottom: 8 }}>
+                {grade.label.toUpperCase()}
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, maxWidth: 420, margin: "0 auto 28px" }}>
+                {[
+                  ["Correct", score, "#00e5a0"],
+                  ["Incorrect", questions.length - score - (questions.length - answered), "#ff6b6b"],
+                  ["Skipped", questions.length - answered, "#4a6278"],
+                ].map(([label, val, clr]) => (
+                  <div key={label} style={{
+                    background: "rgba(255,255,255,0.03)",
+                    border: "1px solid rgba(255,255,255,0.07)",
+                    borderRadius: 4,
+                    padding: "14px 10px",
+                  }}>
+                    <div style={{ fontSize: 26, fontWeight: 900, color: clr }}>{val}</div>
+                    <div style={{ fontSize: 10, color: "#4a6278", letterSpacing: 2, marginTop: 4 }}>{label.toUpperCase()}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+                <button onClick={startQuiz} style={{
+                  padding: "12px 28px",
+                  background: "transparent",
+                  border: "2px solid #00e5a0",
+                  borderRadius: 4,
+                  color: "#00e5a0",
+                  fontSize: 12,
+                  fontFamily: "inherit",
+                  fontWeight: 700,
+                  letterSpacing: 3,
+                  cursor: "pointer",
+                }}
+                  onMouseEnter={e => e.target.style.background = "rgba(0,229,160,0.1)"}
+                  onMouseLeave={e => e.target.style.background = "transparent"}
+                >
+                  RETAKE EXAM
+                </button>
+                <button onClick={() => setPhase("review")} style={{
+                  padding: "12px 28px",
+                  background: "transparent",
+                  border: "1px solid rgba(255,255,255,0.15)",
+                  borderRadius: 4,
+                  color: "#8ba0b5",
+                  fontSize: 12,
+                  fontFamily: "inherit",
+                  fontWeight: 700,
+                  letterSpacing: 3,
+                  cursor: "pointer",
+                }}
+                  onMouseEnter={e => e.target.style.borderColor = "rgba(255,255,255,0.3)"}
+                  onMouseLeave={e => e.target.style.borderColor = "rgba(255,255,255,0.15)"}
+                >
+                  REVIEW ANSWERS
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {phase === "review" && (
+          <>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, paddingTop: 10 }}>
+              <div style={{ fontSize: 11, letterSpacing: 4, color: "#00e5a0" }}>▸ ANSWER REVIEW</div>
+              <div style={{ fontSize: 13, color: "#4a6278" }}>{score}/{questions.length} correct ({pct}%)</div>
+            </div>
+
+            {questions.map((q, idx) => {
+              const userAns = answers[q.id];
+              const correct = userAns === q.correct;
+              const skipped = !userAns;
+              return (
+                <div key={q.id} style={{
+                  marginBottom: 16,
+                  background: "rgba(255,255,255,0.025)",
+                  border: `1px solid ${correct ? "rgba(0,229,160,0.3)" : skipped ? "rgba(74,98,120,0.4)" : "rgba(255,107,107,0.3)"}`,
+                  borderRadius: 4,
+                  padding: "20px 22px",
+                }}>
+                  <div style={{ display: "flex", gap: 12, alignItems: "flex-start", marginBottom: 12 }}>
+                    <span style={{
+                      minWidth: 22, height: 22, borderRadius: 2,
+                      background: correct ? "rgba(0,229,160,0.2)" : skipped ? "rgba(74,98,120,0.2)" : "rgba(255,107,107,0.2)",
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      fontSize: 12, fontWeight: 900,
+                      color: correct ? "#00e5a0" : skipped ? "#4a6278" : "#ff6b6b",
+                    }}>
+                      {correct ? "✓" : skipped ? "–" : "✗"}
+                    </span>
+                    <span style={{ fontSize: 11, color: "#4a6278", letterSpacing: 2, paddingTop: 4 }}>Q{idx + 1}</span>
+                    <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: "#c8d6e5" }}>{q.text}</p>
+                  </div>
+                  <div style={{ paddingLeft: 46, fontSize: 12, lineHeight: 1.8 }}>
+                    {!correct && userAns && (
+                      <div style={{ color: "#ff6b6b", marginBottom: 4 }}>
+                        <span style={{ opacity: 0.6 }}>YOUR ANSWER: </span>{userAns}
+                      </div>
+                    )}
+                    {skipped && (
+                      <div style={{ color: "#4a6278", marginBottom: 4 }}>NOT ANSWERED</div>
+                    )}
+                    <div style={{ color: "#00e5a0" }}>
+                      <span style={{ opacity: 0.6 }}>CORRECT: </span>{q.correct}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            <div style={{ display: "flex", gap: 12, marginTop: 24, flexWrap: "wrap" }}>
+              <button onClick={() => setPhase("results")} style={{
+                padding: "12px 24px",
+                background: "transparent",
+                border: "1px solid rgba(255,255,255,0.15)",
+                borderRadius: 4,
+                color: "#8ba0b5",
+                fontSize: 11,
+                fontFamily: "inherit",
+                letterSpacing: 3,
+                cursor: "pointer",
+              }}
+                onMouseEnter={e => e.target.style.borderColor = "rgba(255,255,255,0.3)"}
+                onMouseLeave={e => e.target.style.borderColor = "rgba(255,255,255,0.15)"}
+              >
+                ← RESULTS
+              </button>
+              <button onClick={startQuiz} style={{
+                padding: "12px 28px",
+                background: "transparent",
+                border: "2px solid #00e5a0",
+                borderRadius: 4,
+                color: "#00e5a0",
+                fontSize: 11,
+                fontFamily: "inherit",
+                fontWeight: 700,
+                letterSpacing: 3,
+                cursor: "pointer",
+              }}
+                onMouseEnter={e => e.target.style.background = "rgba(0,229,160,0.1)"}
+                onMouseLeave={e => e.target.style.background = "transparent"}
+              >
+                RETAKE EXAM
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<CyberQuiz />);
+</script>
+</body>
+</html>
